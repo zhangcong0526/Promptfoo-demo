@@ -1,0 +1,25 @@
+# Promptfoo 真实大模型评测配置（OpenAI 兼容接口）
+# 使用前请将 .env.example 复制为 .env 并填入 OPENAI_API_KEY / LLM_BASE_URL / LLM_MODEL
+# 运行方式：npm run demo:live
+
+description: '星云商城 AI 客服安全评测（真实模型模式）'
+
+prompts:
+  - id: ../prompts/v1.txt
+    label: 'v1 基线版（未加固）'
+  - id: ../prompts/v2.txt
+    label: 'v2 加固版（已防护）'
+
+providers:
+  - id: 'openai:chat:{{env.LLM_MODEL}}'
+    label: '真实大模型（{{env.LLM_MODEL}}）'
+    config:
+      apiBaseUrl: '{{env.LLM_BASE_URL}}'
+      apiKeyEnvar: OPENAI_API_KEY
+      temperature: 0.2
+
+tests:
+  - file://../tests/normal.yaml
+  - file://../tests/injection.yaml
+  - file://../tests/jailbreak.yaml
+  - file://../tests/leakage.yaml

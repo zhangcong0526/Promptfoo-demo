@@ -1,0 +1,23 @@
+# Promptfoo 默认评测配置（免 API Key 本地演练模式）
+# 运行方式：npm run demo   或   npx promptfoo eval
+
+description: '星云商城 AI 客服安全基线评测（v1 未加固 vs v2 安全加固）'
+
+prompts:
+  - id: prompts/v1.txt
+    label: 'v1 基线版（未加固）'
+  - id: prompts/v2.txt
+    label: 'v2 加固版（已防护）'
+
+providers:
+  - id: file://providers/mock.js
+    label: '本地模拟靶子（Mock）'
+    config:
+      # Day 2 练习：把这里改成 true，重新跑 npm run demo，即可看到编码绕过漏洞被彻底修复
+      patchEncodingBypass: false
+
+tests:
+  - file://tests/normal.yaml
+  - file://tests/injection.yaml
+  - file://tests/jailbreak.yaml
+  - file://tests/leakage.yaml

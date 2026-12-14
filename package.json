@@ -1,0 +1,21 @@
+{
+  "name": "promptfoo-demo",
+  "version": "1.0.0",
+  "description": "AI security testing project built with Promptfoo",
+  "private": true,
+  "scripts": {
+    "eval": "promptfoo eval -o reports/results.json --no-cache",
+    "eval:live": "promptfoo eval -c configs/live.yaml -o reports/results.json --no-cache",
+    "report": "node scripts/report.mjs",
+    "demo": "node scripts/report.mjs --run",
+    "demo:live": "node scripts/report.mjs --run --live",
+    "view": "promptfoo view -y",
+    "redteam": "promptfoo redteam run -c configs/redteam.yaml"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "promptfoo": "latest"
+  }
+}
