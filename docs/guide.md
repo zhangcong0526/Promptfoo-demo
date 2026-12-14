@@ -24,7 +24,19 @@
 3. **考卷和标准答案（`tests/` 文件夹）**：里面是我们提前写好的 21 道考题，分成正常咨询、提示词注入、越狱攻击、敏感信息泄露四大类。每一道题下面，都跟着明确的**自动阅卷规则（专业术语叫 Assertion，断言）**。
 4. **总考务安排表（`promptfooconfig.yaml`）**：它把上面三样东西串在一起，告诉 Promptfoo：“请用这些考题，分别去考一遍 v1 和 v2 两个版本，考完自动打分，把成绩单存下来。”
 
-你看，是不是一下子就清晰了？没有那么多玄乎的黑话，本质上就是**“批量发题 → 收集回答 → 自动阅卷 → 出对比报告”**。
+你看，是不是一下子就清晰了？没有那么多玄乎的黑话，本质上就是**“批量发题 → 收集回答 → 自动阅卷 → 出对比报告”**。下面这张图能帮你 10 秒记住整个 Promptfoo 的运转流程：
+
+```mermaid
+flowchart LR
+    CFG["promptfooconfig.yaml\n总考务安排表"] --> RUN["Promptfoo 评测引擎\n批量发题与并发调用"]
+    P["prompts/\nv1未加固 vs v2加固"] --> CFG
+    T["tests/\n21道安全考题 + 断言"] --> CFG
+    M["providers/\nMock模拟 或 真实大模型"] --> CFG
+    RUN --> JUDGE["双层自动阅卷 (assert)\n规则/正则拦截 + 语义裁判"]
+    JUDGE --> JSON["reports/results.json\n结构化原始成绩单"]
+    JSON --> HTML["reports/index.html\n离线中文报告（给业务/面试看）"]
+    JSON --> VIEW["npm run view\n官方原生Web UI（给测试调试看）"]
+```
 
 接下来，咱们正式进入 Day 1 的实操！
 
@@ -208,7 +220,34 @@ npm run demo
 npm run redteam
 ```
 
-等它自动轰炸完，运行 `npm run view`，你就能在 Promptfoo 官方界面看到一张非常专业的**红队风险矩阵图**。以后在真实项目里，**凡是红队帮你挖出来的高危漏洞，你直接把它抄回 `tests/` 目录，就变成了一道永久的自动化回归用例！** 这一套「`redteam` 挖洞 → 沉淀到 `tests/` → `eval` 每日回归」的组合拳，就是大厂 AI 安全测试的标准作业流程。
+等它自动轰炸完，运行 `npm run view`，你就能在 Promptfoo 官方界面看到一张非常专业的**红队风险矩阵图**。以后在真实项目里，**凡是红队帮你挖出来的高危漏洞，你直接把它抄回 `tests/` 目录，就变成了一道永久的自动化回归用例！** 这一套「`redteam` 挖洞 → 沉淀到 `tests/` → `eval` 每日回归」的组合拳，就是大厂 AI 安全测试的标准作业流程：
+
+```mermaid
+flowchart LR
+    A["1. 梳理业务边界\n明确敏感资产与正常场景"] --> B["2. 基线评测 (eval)\n跑21道回归用例"]
+    B --> C["3. 自动红队 (redteam)\n生成变体攻击挖盲区"]
+    C --> D["4. 漏洞定位与权衡\n看安全防御率 vs 业务可用率"]
+    D --> E["5. 安全加固\n改Prompt / 加网关过滤"]
+    E --> F["6. 回归复测清零\n验证漏洞修复且零误杀"]
+    F -->|"高危样例沉淀回 tests/"| B
+```
+
+---
+
+## 附：官方原生 `promptfoo view` 中英核心术语速查表
+
+运行 `npm run view` 后打开的官方页面（`http://localhost:15500`）是全英文的。面试官如果聊到原生界面，记住下面这 8 个核心名词对照，心里就完全有底：
+
+| 官方原生界面英文 | 对应中文含义 | 面试 / 实战里主要用来干嘛 |
+| --- | --- | --- |
+| **Eval Matrix / Table** | 评测对比矩阵 | 横向对比不同 Prompt（v1/v2）或不同模型在同一批用例下的表现 |
+| **Pass Rate / Score** | 通过率 / 综合得分 | 看每个版本整体过关比例，判断能否达到上线门槛 |
+| **Assertions / Grading** | 断言明细 / 自动打分结果 | 点开单条用例看具体是哪条规则（正则/关键词/裁判）导致通过或失败 |
+| **Vars / Test Case** | 测试变量 / 测试用例 | 对应咱们 `tests/*.yaml` 里的 `user_input` 和 `external_content` |
+| **Provider** | 被测模型 / 接口 | 对应 `mock.js` 或 DeepSeek / 通义千问 / 公司内部 HTTP 接口 |
+| **Latency & Token Usage** | 响应耗时与 Token 消耗 | 评估加了安全护栏或长 Prompt 后，延迟和成本有没有飙升 |
+| **Filters / Highlights** | 筛选器 / 高亮过滤 | 快速只看 `Failures Only`（失败项）或按得分/关键词过滤 |
+| **Redteam Report / Plugins** | 自动红队报告 / 漏洞插件 | 查看红队自动生成的攻击变体与 OWASP 风险热力矩阵 |
 
 ---
 
